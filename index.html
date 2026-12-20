@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>期末兌獎大富翁｜福東國小・鹽埕國小</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bpmf+Iansui&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="zhuyin-on">
+  <!-- 極簡頂部列 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-emoji">🎉</span>
+      <h1>期末兌獎大富翁</h1>
+      <div class="school-switch" id="schoolSwitch" role="group" aria-label="切換學校">
+        <button type="button" class="school-btn active" data-school="fudong">🏫 福東國小</button>
+        <button type="button" class="school-btn" data-school="yancheng">🏫 鹽埕國小</button>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="top-btn top-btn-summary" id="btnShowSummary" title="查看所有學生獲得的所有獎品">🏆 得獎總覽</button>
+      <button type="button" class="top-btn" id="btnToggleZhuyin" title="開啟或關閉題目注音">🔤 注音：開</button>
+      <button type="button" class="top-btn" id="btnManagePlayers" title="勾選今日出席學生">👥 出席名單</button>
+      <button type="button" class="top-btn top-btn-reset" id="btnResetGame" title="重置所有棋子與紀錄">🔄 重玩</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 上方：福東國小 8 位學生快選列（一眼看清輪到誰、拿到幾張刮刮卡） -->
+    <section class="players-bar" id="playersBar" aria-label="福東國小學生名單"></section>
+
+    <!-- 中央：5×5 經典環狀大富翁棋盤（16 格，一屏完整顯示不捲動！） -->
+    <section class="board-shell">
+      <div class="monopoly-board" id="monopolyBoard">
+        <!-- 16 格由 JS 依環狀座標精準填入 -->
+
+        <!-- 棋盤正中央：精簡擲骰控制台 -->
+        <div class="board-center">
+          <div class="turn-pill" id="turnBanner">
+            <span class="turn-avatar" id="turnAvatar">🐱</span>
+            <div class="turn-info">
+              <div class="turn-label">現在輪到</div>
+              <div class="turn-name" id="turnName">謝伯均</div>
+            </div>
+          </div>
+
+          <div class="dice-area">
+            <div class="dice-box" id="diceBox" aria-live="polite">🎲</div>
+            <div class="dice-status" id="diceStatus">按下面按鈕擲骰子出發！</div>
+          </div>
+
+          <div class="center-btns">
+            <button type="button" class="btn-roll" id="btnRollDice">🎲 擲骰子！</button>
+            <button type="button" class="btn-next-turn" id="btnNextTurn">換下一位 ➔</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 格子事件彈窗（刮刮卡 / 篩選測驗考古題 / 課堂小任務 / 幸運格） -->
+  <div class="modal-backdrop" id="eventModal" hidden role="dialog" aria-modal="true" aria-labelledby="eventTitle">
+    <div class="modal-card" id="eventCard">
+      <div class="modal-head" id="eventHead">
+        <span class="event-badge" id="eventBadge">格子事件</span>
+        <h2 id="eventTitle" class="bpmf">事件標題</h2>
+      </div>
+      <div class="modal-body" id="eventBody"></div>
+      <div class="modal-foot" id="eventFoot"></div>
+    </div>
+  </div>
+
+  <!-- 全班得獎總覽彈窗（一眼看清所有學生拿到幾張刮刮卡、幾個小獎品、幾個小零食與明細） -->
+  <div class="modal-backdrop" id="summaryModal" hidden role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-head head-scratch">
+        <span class="event-badge" id="summarySchoolBadge">福東國小期末兌獎統計</span>
+        <h2 id="summaryModalTitle">🏆 全班得獎總覽（即時自動紀錄）</h2>
+      </div>
+      <div class="modal-body">
+        <div class="summary-totals" id="summaryTotalsBar"></div>
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>學生姓名</th>
+                <th>🎫 刮刮卡</th>
+                <th>🎁 自選小獎品</th>
+                <th>🍬 小零食</th>
+                <th>📝 考古題答對</th>
+                <th>獲得紀錄明細</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sub" id="btnExportSummaryCSV">📥 下載得獎紀錄 (.csv)</button>
+        <button type="button" class="btn-confirm" id="btnCloseSummary">✅ 關閉回到棋盤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 出席名單微調彈窗（僅在有同學請假時使用，平常完全不打擾畫面） -->
+  <div class="modal-backdrop" id="playersModal" hidden role="dialog" aria-modal="true" aria-labelledby="playersModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head head-slate">
+        <span class="event-badge" id="rosterSchoolBadge">福東國小名單設定</span>
+        <h2 id="playersModalTitle">勾選今日參與遊戲的同學</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-tip">可取消勾選請假的同學，或新增臨時加入的同學名字：</p>
+        <div class="roster-list" id="rosterChecklist"></div>
+        <div class="add-player-row">
+          <input type="text" id="newPlayerInput" placeholder="新增其他同學姓名…" maxlength="10" />
+          <button type="button" class="btn-sub" id="btnAddPlayer">＋ 加入</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-confirm" id="btnClosePlayers">✅ 完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

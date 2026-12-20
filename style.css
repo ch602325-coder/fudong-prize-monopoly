@@ -1,0 +1,721 @@
+:root {
+  --bg: #fff9f0;
+  --paper: #ffffff;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --border: #e7dfd1;
+  --primary: #0f766e;
+  --accent: #f97316;
+  --gold: #f59e0b;
+  --shadow: 0 6px 20px rgba(30, 41, 59, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans TC', system-ui, sans-serif;
+  background: radial-gradient(circle at top, #fff7ed 0%, #fefce8 50%, #f0fdfa 100%);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+button, input { font-family: inherit; }
+
+/* 台灣標準注音字體（僅套用在題目與任務內容，學生看得更輕鬆） */
+body.zhuyin-on .bpmf {
+  font-family: 'Bpmf Iansui', 'Noto Sans TC', sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em;
+  line-height: 1.95;
+}
+
+/* ================= 極簡頂部列 ================= */
+.topbar {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  color: #fff;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 3px 12px rgba(15, 118, 110, 0.22);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.brand-emoji { font-size: 1.4rem; }
+.brand h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.school-switch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.school-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.school-btn:hover { background: rgba(255, 255, 255, 0.15); }
+.school-btn.active {
+  background: #ffffff;
+  color: #0f766e;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.top-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.top-btn:hover { background: rgba(255, 255, 255, 0.26); }
+.top-btn-summary {
+  background: #facc15;
+  color: #713f12;
+  border-color: #fde047;
+  font-weight: 900;
+}
+.top-btn-summary:hover { background: #fde047; }
+.top-btn-reset { border-color: rgba(254, 202, 202, 0.65); }
+
+/* ================= 主內容區 ================= */
+.main-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+}
+
+/* 學生快選列（依該校人數自動 6～8 欄一排不折行） */
+.players-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--player-cols, 8), minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border-radius: 12px;
+  border: 2.5px solid #e2e8f0;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+.player-chip:hover {
+  transform: translateY(-1px);
+  border-color: #94a3b8;
+}
+.player-chip.active {
+  border-color: var(--p-color, #0f766e);
+  background: #fffbeb;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
+  transform: translateY(-2px);
+}
+
+.pc-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  border: 2px solid var(--p-color, #0f766e);
+  background: #fff;
+}
+.pc-meta { min-width: 0; flex: 1; }
+.pc-name {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-score {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #b45309;
+  white-space: nowrap;
+}
+
+/* ================= 5×5 大富翁環狀棋盤 ================= */
+.board-shell {
+  background: #ffffff;
+  border: 3px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+
+.monopoly-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, minmax(84px, 1fr));
+  gap: 7px;
+}
+
+/* 單一格子 */
+.tile {
+  position: relative;
+  border-radius: 14px;
+  border: 2.5px solid #cbd5e1;
+  background: #fff;
+  padding: 6px 5px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  transition: transform 0.16s, box-shadow 0.16s;
+  min-height: 84px;
+}
+
+.tile-num {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(30, 41, 59, 0.45);
+}
+
+.tile-icon { font-size: 1.3rem; line-height: 1.05; margin-top: 1px; }
+.tile-title { font-size: 0.88rem; font-weight: 900; line-height: 1.15; }
+.tile-sub { font-size: 0.69rem; font-weight: 700; opacity: 0.8; }
+
+/* 四種格子配色（高辨識、不雜亂） */
+.tile-start {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border-color: #22c55e;
+  color: #14532d;
+}
+.tile-scratch {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+  border-color: #eab308;
+  color: #713f12;
+}
+.tile-quiz {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #60a5fa;
+  color: #1e3a8a;
+}
+.tile-task {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: #fb923c;
+  color: #9a3412;
+}
+.tile-bonus {
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+  border-color: #a855f7;
+  color: #581c87;
+}
+
+.tile.highlight {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 4px #f97316, 0 8px 18px rgba(249, 115, 22, 0.35);
+  z-index: 3;
+}
+
+/* 格子上的學生小棋子列 */
+.tile-pawns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  min-height: 24px;
+  margin-top: 2px;
+}
+
+.pawn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 2.5px solid var(--p-color, #0f766e);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s;
+}
+.pawn.active-pawn {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 3px #facc15, 0 3px 8px rgba(0, 0, 0, 0.28);
+  z-index: 2;
+}
+
+/* ================= 棋盤中央控制台 (row 2..4, col 2..4) ================= */
+.board-center {
+  grid-row: 2 / 5;
+  grid-column: 2 / 5;
+  background: linear-gradient(180deg, #fffdf9 0%, #f0fdfa 100%);
+  border: 2.5px dashed #99f6e4;
+  border-radius: 18px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  text-align: center;
+}
+
+.turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 2.5px solid var(--p-color, #0f766e);
+  border-radius: 999px;
+  padding: 4px 18px 4px 6px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+.turn-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  background: #fef9c3;
+  border: 2px solid var(--p-color, #0f766e);
+}
+.turn-info { text-align: left; }
+.turn-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); line-height: 1.1; }
+.turn-name { font-size: 1.2rem; font-weight: 900; color: var(--ink); line-height: 1.2; }
+
+.dice-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dice-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 3.5px solid #0f766e;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: #0f766e;
+  box-shadow: 0 6px 0 #115e59, 0 10px 18px rgba(15, 118, 110, 0.22);
+  user-select: none;
+}
+.dice-box.rolling {
+  animation: diceShake 0.16s infinite alternate;
+}
+
+@keyframes diceShake {
+  0% { transform: rotate(-10deg) scale(1.06); }
+  100% { transform: rotate(10deg) scale(1.12); }
+}
+
+.dice-status {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0f766e;
+  min-height: 24px;
+}
+
+.center-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.btn-roll {
+  border: none;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  color: #fff;
+  font-size: 1.28rem;
+  font-weight: 900;
+  padding: 13px 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #c2410c, 0 10px 20px rgba(234, 88, 12, 0.3);
+  transition: transform 0.1s;
+}
+.btn-roll:hover:not(:disabled) { transform: translateY(-2px); }
+.btn-roll:active:not(:disabled) { transform: translateY(2px); }
+.btn-roll:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-next-turn {
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-size: 0.95rem;
+  font-weight: 800;
+  padding: 11px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.btn-next-turn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+.btn-next-turn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ================= 彈窗樣式 ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-backdrop[hidden] { display: none; }
+
+.modal-card {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  animation: popIn 0.2s ease;
+}
+.modal-sm { max-width: 460px; }
+.modal-lg { max-width: 860px; }
+
+@keyframes popIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-head {
+  padding: 16px 22px;
+  color: #fff;
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+}
+.modal-head.head-scratch { background: linear-gradient(135deg, #d97706, #eab308); }
+.modal-head.head-quiz    { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+.modal-head.head-task    { background: linear-gradient(135deg, #ea580c, #f97316); }
+.modal-head.head-bonus   { background: linear-gradient(135deg, #7e22ce, #9333ea); }
+.modal-head.head-slate   { background: linear-gradient(135deg, #334155, #475569); }
+
+.event-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.22);
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+.modal-head h2 { margin: 0; font-size: 1.38rem; }
+
+.modal-body { padding: 18px 22px; }
+.modal-foot {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  border-top: 1.5px solid #f1f5f9;
+  padding: 12px 22px 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 刮刮卡大獎勵卡片 */
+.prize-hero {
+  text-align: center;
+  background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%);
+  border: 3px dashed #eab308;
+  border-radius: 18px;
+  padding: 24px 16px;
+}
+.prize-hero-icon { font-size: 3.6rem; line-height: 1.1; margin-bottom: 8px; }
+.prize-hero-title { font-size: 1.55rem; font-weight: 900; color: #854d0e; margin: 0 0 8px; }
+.prize-hero-sub { font-size: 1.05rem; color: #713f12; margin: 0; }
+
+/* 考古題樣式 */
+.quiz-year {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.quiz-stem {
+  font-size: 1.32rem;
+  color: #0f172a;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quiz-opt-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2.5px solid #cbd5e1;
+  background: #fff;
+  font-size: 1.22rem;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.quiz-opt-btn:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.quiz-opt-btn.correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+}
+.quiz-opt-btn.wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #991b1b;
+}
+.quiz-opt-btn:disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 1.12rem;
+}
+.quiz-feedback.ok {
+  background: #f0fdf4;
+  border: 2px solid #86efac;
+  color: #14532d;
+}
+.quiz-feedback.no {
+  background: #fff7ed;
+  border: 2px solid #fdba74;
+  color: #9a3412;
+}
+
+/* 課堂小任務卡片 */
+.task-hero {
+  text-align: center;
+  background: #fff7ed;
+  border: 3px solid #fdba74;
+  border-radius: 18px;
+  padding: 22px 18px;
+}
+.task-hero-icon { font-size: 3rem; margin-bottom: 6px; }
+.task-hero-desc { font-size: 1.42rem; color: #7c2d12; margin: 6px 0 14px; }
+.task-hero-reward {
+  display: inline-block;
+  background: #fff;
+  border: 2px dashed #fb923c;
+  color: #c2410c;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 7px 14px;
+  border-radius: 12px;
+}
+
+/* 彈窗按鈕 */
+.btn-confirm {
+  border: none;
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  padding: 11px 22px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.btn-confirm:hover { filter: brightness(1.06); }
+
+.btn-bonus-roll {
+  border: none;
+  background: linear-gradient(135deg, #7e22ce, #9333ea);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  padding: 11px 22px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.btn-sub {
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-size: 0.95rem;
+  font-weight: 800;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* 名單管理 */
+.modal-tip { margin: 0 0 12px; font-size: 0.92rem; color: var(--muted); }
+.roster-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.roster-item input { width: 18px; height: 18px; accent-color: #0f766e; }
+
+.add-player-row {
+  display: flex;
+  gap: 8px;
+}
+.add-player-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+/* 得獎總覽表 */
+.summary-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.st-pill {
+  background: #fef9c3;
+  border: 2px solid #fde047;
+  color: #713f12;
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.st-pill.gift { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+.st-pill.snack { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.st-pill.quiz { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+
+.summary-table-wrap {
+  overflow-x: auto;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.summary-table th {
+  background: #f8fafc;
+  color: #1e293b;
+  font-weight: 900;
+  padding: 10px 8px;
+  text-align: center;
+  border-bottom: 2px solid #cbd5e1;
+  white-space: nowrap;
+}
+.summary-table th:first-child,
+.summary-table th:last-child { text-align: left; }
+.summary-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: center;
+  vertical-align: middle;
+}
+.summary-table td:first-child { text-align: left; font-weight: 900; white-space: nowrap; }
+.summary-table td:last-child { text-align: left; font-size: 0.84rem; color: #475569; min-width: 220px; }
+.summary-table tbody tr:nth-child(even) { background: #fcfcfd; }
+
+.cnt-badge {
+  display: inline-block;
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 900;
+}
+.cnt-badge.has { background: #fef08a; color: #854d0e; }
+.cnt-badge.gift.has { background: #ffedd5; color: #9a3412; }
+.cnt-badge.snack.has { background: #dcfce7; color: #166534; }
+.cnt-badge.quiz.has { background: #dbeafe; color: #1e3a8a; }
+.cnt-badge.zero { color: #cbd5e1; font-weight: 700; }
+
+@media (max-width: 780px) {
+  .topbar { flex-wrap: wrap; }
+  .top-actions { flex-wrap: wrap; }
+  .players-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .players-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monopoly-board {
+    grid-template-rows: repeat(5, minmax(76px, auto));
+    gap: 5px;
+  }
+  .tile-title { font-size: 0.76rem; }
+  .tile-sub { display: none; }
+  .dice-box { width: 66px; height: 66px; font-size: 2.3rem; }
+  .btn-roll { font-size: 1.05rem; padding: 10px 20px; }
+  .turn-name { font-size: 1.08rem; }
+}
